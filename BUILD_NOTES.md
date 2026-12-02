@@ -30,6 +30,12 @@ Game files are bundled locally in `www/` — no URL, no internet needed.
 ## Build results
 - v27 packaged 2026-12-02 ~13:31 PKT (gate passed — see below). GitHub repo + CI run: (fill in: run number, date, artifact size, `aapt dump badging` output)
 
+## Publish status (2026-12-02 ~13:35 PKT) — WORKFLOW FILE BLOCKED, repo otherwise live
+- Repo: https://github.com/saleem12399/city-drive-apk (public). Commit dde19c50 — 98 files pushed (all of www/, android/, package.json, package-lock.json, README, BUILD_NOTES). Verified in the repo tree: www/ complete (15 files), android/gradlew present, NO .github/ yet.
+- BLOCKER: the classic PAT has only `repo` scope (no `workflow` scope). Both API routes for `.github/workflows/android.yml` return 404: Git Data API tree creation (blob created OK, tree 404) AND Contents API create-file (404). GitHub rejects any tree/commit containing a workflow file without `workflow` scope.
+- NEXT STEP (needs a browser-capable agent or Saleem in the web UI): repo → Add file → Create new file → path `.github/workflows/android.yml` → paste contents of `.github/workflows/android.yml` → Commit directly to main. That push triggers the Actions run (Node 20 → npm ci → cap sync → JDK 21 → SDK 36 → assembleDebug → upload `city-drive-debug`). Then poll the run, download the artifact, and verify with `aapt dump badging` (expect package com.saleem.citydrive, versionCode 1, versionName 1.0.0, label "City Drive: Mission X", ~5–6 MB).
+- Do NOT retry the API push for the workflow file — it will keep 404ing until the token gains `workflow` scope (new PAT, expires ~26 Dec 2026 for the current one).
+
 ### v27 package truth (verified 2026-12-02, replaces all v26 reference values)
 - `manifest.json`: `{"asset_count": 13, "built_at": "2026-12-02T08:21:26.127116856+00:00", "content_sha256": "46cde0b5b654c824c9c5387ea896d234dce074596220f8b7014daeafcf682749", "entrypoint": "index.html", "format": "static-html-v1"}` — built_at NEWER than v26's `2026-12-02T07:43:59Z`.
 - `diff -r .space-build/ www/` — empty (verbatim copy). `npx cap sync android` run; synced `android/app/src/main/assets/public/` matches `www/` (diff empty, excluding cordova.js/cordova_plugins.js).
